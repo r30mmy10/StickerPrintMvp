@@ -1,0 +1,128 @@
+@model StickerPrintMvp.Models.StickerConstructorViewModel
+
+@{
+    ViewData["Title"] = "Онлайн-конструктор";
+}
+
+<section class="page-header">
+    <p class="badge">Первый этап MVP</p>
+    <h1>Онлайн-конструктор наклеек</h1>
+    <p>
+        Загрузите изображение, задайте параметры наклейки и получите автоматический расчёт стоимости заказа.
+    </p>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert-error">
+        @Model.ErrorMessage
+    </div>
+}
+
+<form asp-controller="Constructor" asp-action="Submit" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="ImagePath" value="@Model.ImagePath" />
+
+    <div class="constructor-layout">
+        <div class="panel">
+            <h2>Параметры заказа</h2>
+
+            <div class="form-group">
+                <label asp-for="WidthMm">Ширина наклейки, мм</label>
+                <input asp-for="WidthMm" min="1" type="number" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="HeightMm">Высота наклейки, мм</label>
+                <input asp-for="HeightMm" min="1" type="number" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Quantity">Количество, шт.</label>
+                <input asp-for="Quantity" min="1" type="number" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ImageFile">Изображение для макета</label>
+                <input asp-for="ImageFile" type="file" accept="image/png,image/jpeg,image/webp" />
+
+                @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
+                {
+                    <small class="uploaded-file-note">
+                        Изображение уже загружено. Можно менять параметры без повторной загрузки файла.
+                    </small>
+                }
+                else
+                {
+                    <small>Поддерживаются JPG, PNG, WEBP. До 5 МБ.</small>
+                }
+            </div>
+
+            <div class="constructor-actions">
+                <button class="btn-primary full"
+                        type="submit"
+                        name="actionType"
+                        value="calculate">
+                    Рассчитать стоимость
+                </button>
+
+                <button class="btn-accent full"
+                        type="submit"
+                        name="actionType"
+                        value="createOrder">
+                    Оформить заказ
+                </button>
+            </div>
+        </div>
+
+        <div class="preview-panel">
+            <h2>Предпросмотр макета</h2>
+
+            <div class="sticker-preview"
+                 style="aspect-ratio: @Model.WidthMm / @Model.HeightMm;">
+                @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
+                {
+                    <img src="@Model.ImagePath" alt="Загруженный макет" />
+                }
+                else
+                {
+                    <div class="empty-preview">
+                        <span>Загрузите изображение</span>
+                    </div>
+                }
+            </div>
+
+            <div class="preview-size">
+                Размер наклейки: <strong>@Model.WidthMm × @Model.HeightMm мм</strong>
+            </div>
+        </div>
+
+        <div class="summary-panel">
+            <h2>Расчёт стоимости</h2>
+
+            <div class="summary-row">
+                <span>Печатный лист</span>
+                <strong>320 × 450 мм</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Стоимость листа</span>
+                <strong>100 ₽</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>На лист помещается</span>
+                <strong>@Model.StickersPerSheet шт.</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Требуется листов</span>
+                <strong>@Model.SheetsCount</strong>
+            </div>
+
+            <div class="total-price">
+                <span>Итого</span>
+                <strong>@Model.TotalPrice ₽</strong>
+            </div>
+        </div>
+    </div>
+</form>
